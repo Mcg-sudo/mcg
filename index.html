@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>桥洞人生助手 · V1.0</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#141c2e;--panel2:#1b2740;--line:#2a3854;--text:#edf3ff;--muted:#9aabc7;--accent:#78a9ff;--good:#4bd3a2;--warn:#ffc66d;--danger:#ff7f89}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1000px 500px at 80% -10%,#1c3154 0%,transparent 60%),var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:calc(18px + env(safe-area-inset-top)) 18px 16px;border-bottom:1px solid var(--line);background:#0d1526d9;position:sticky;top:0;z-index:3;backdrop-filter:blur(14px)}
+.brand{display:flex;align-items:center;gap:10px}.logo{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,#5b8cff,#6bd6bf);display:grid;place-items:center;font-size:22px;color:#071225;font-weight:900}
+h1{font-size:18px;margin:0}header p{margin:3px 0 0;color:var(--muted);font-size:12px}
+main{max-width:900px;margin:auto;padding:16px 14px calc(42px + env(safe-area-inset-bottom))}
+.panel{background:linear-gradient(180deg,#172238,#121a2b);border:1px solid var(--line);border-radius:18px;padding:15px;margin:0 0 14px;box-shadow:0 10px 30px #0002}
+h2{font-size:16px;margin:0 0 12px}h3{font-size:14px;margin:0 0 8px}
+.muted{color:var(--muted)}.tiny{font-size:12px;color:var(--muted)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:12px;min-width:0}.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:19px;overflow-wrap:anywhere;margin-top:3px}
+button,.filebtn{border:1px solid #46618d;background:#23395e;color:#eef5ff;padding:11px 14px;border-radius:12px;font:inherit;font-weight:650;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+button.primary{background:linear-gradient(135deg,#467be5,#3763bd);border-color:#6797f2}button.secondary,.filebtn{background:#1a2941}button.danger{background:#492630;border-color:#75404c}button:disabled{opacity:.4;cursor:not-allowed}
+input,textarea{width:100%;background:#0d1627;border:1px solid #344765;border-radius:10px;padding:11px;color:var(--text);font:inherit;min-width:0}
+input[type=number]{max-width:140px}textarea{min-height:210px;font:12px/1.45 ui-monospace,monospace;resize:vertical}
+label{font-size:13px;color:var(--muted);display:block;margin:9px 0 5px}
+.nav{display:flex;gap:7px;overflow:auto;padding:2px 0 12px;position:sticky;top:80px;background:var(--bg);z-index:2}
+.nav button{white-space:nowrap;padding:9px 12px;font-size:13px;background:#17243a;border-color:var(--line)}.nav button.active{background:#31558e;border-color:#78a9ff}
+.tab{display:none}.tab.active{display:block}
+.item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #293751}.item:last-child{border:0}
+.item .name{font-weight:650;overflow-wrap:anywhere}.item input{max-width:90px}
+.pill{font-size:11px;padding:3px 8px;border-radius:99px;background:#243b5d;color:#bcd5ff}
+.notice{padding:11px 12px;border-radius:12px;background:#182b36;border:1px solid #31584f;color:#b9f1dc;font-size:13px}
+.warn{background:#332a1b;border-color:#6b5128;color:#ffe0a4}
+.err{background:#351f29;border-color:#70404e;color:#ffc1c8}
+.empty{padding:22px 10px;text-align:center;color:var(--muted)}
+details{border-top:1px solid var(--line);padding:10px 0}summary{cursor:pointer;font-weight:650}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#c6d6f1;font-size:12px}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.nav{top:80px}.panel{padding:18px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">桥</div><div><h1>桥洞人生助手 <span class="pill">V1.0</span></h1><p>移动端 QDRS2 存档分析与安全编辑 · 本地处理</p></div></div></header>
+<main>
+  <section class="panel">
+    <h2>① 导入游戏存档</h2>
+    <p class="tiny">选择游戏导出的 .txt 存档，或直接粘贴 QDRS2 内容。文件只在当前浏览器内处理，不会上传服务器。</p>
+    <div class="row">
+      <label class="filebtn">选择存档文件<input id="file" type="file" accept=".txt,.sav,.qdrs,text/plain" hidden></label>
+      <button class="secondary" id="pasteBtn">粘贴存档文本</button>
+    </div>
+    <textarea id="pasteArea" placeholder="也可以把 QDRS2:... 存档全文粘贴到这里"></textarea>
+    <div class="row" style="margin-top:10px"><button class="primary" id="loadBtn">解析存档</button><button class="secondary" id="demoBtn">载入演示数据</button></div>
+    <div id="status" class="tiny" style="margin-top:10px">尚未载入存档。</div>
+  </section>
+
+  <div class="nav">
+    <button class="active" data-tab="overview">总览</button><button data-tab="items">背包 / 装备</button><button data-tab="edit">安全编辑</button><button data-tab="zones">地图状态</button><button data-tab="raw">原始数据</button>
+  </div>
+
+  <section id="overview" class="tab active">
+    <div class="panel"><div class="row between"><h2>存档概况</h2><span id="version" class="pill">未载入</span></div>
+      <div class="grid">
+        <div class="stat"><small>当前现金</small><strong id="money">—</strong></div>
+        <div class="stat"><small>世界 / 模式</small><strong id="world">—</strong></div>
+        <div class="stat"><small>当前任务</small><strong id="quest">—</strong></div>
+        <div class="stat"><small>背包物品总数</small><strong id="itemCount">—</strong></div>
+      </div>
+    </div>
+    <div class="panel"><h2>技能状态</h2><div id="skills" class="empty">导入存档后显示</div></div>
+    <div class="panel"><h2>存档安全提示</h2><div class="notice">编辑只修改明确操作的字段，其他未知字段会保留。导出前会重新压缩并校验 JSON。建议保留原始存档备份。</div></div>
+  </section>
+
+  <section id="items" class="tab">
+    <div class="panel"><h2>背包物品</h2><p class="tiny">当前版本读取存档中 inv 数组的 ID 和数量；尚未建立完整物品数据库，因此暂不猜测物品中文名或售价。</p><div id="inventory" class="empty">导入存档后显示</div></div>
+    <div class="panel"><h2>当前装备</h2><div id="equipment" class="empty">导入存档后显示</div></div>
+  </section>
+
+  <section id="edit" class="tab">
+    <div class="panel"><h2>现金编辑</h2><p class="tiny">直接修改 money 字段。建议先备份；请勿输入非有限数字。</p>
+      <label for="moneyEdit">目标现金</label><input id="moneyEdit" type="number" inputmode="decimal" step="0.1" placeholder="例如 1000000">
+      <div class="row" style="margin-top:10px"><button class="primary" id="setMoney">应用现金修改</button><button class="secondary" id="resetMoney">恢复导入值</button></div>
+    </div>
+    <div class="panel"><h2>背包数量编辑</h2><p class="tiny">只修改已有物品槽位的数量；设为 0 会清空该槽位，不会自动创建未知物品。</p><div id="inventoryEdit" class="empty">导入存档后显示</div><button class="primary" id="applyItems" style="margin-top:12px">应用背包修改</button></div>
+    <div class="panel"><h2>导出修改后的存档</h2><div class="notice warn">导出文件不能保证被游戏接受。请先在游戏支持的存档导入入口测试，并始终保留原档。</div><div class="row" style="margin-top:12px"><button class="primary" id="exportBtn">生成并下载 QDRS2 存档</button><button class="secondary" id="backupBtn">下载原始备份</button></div></div>
+  </section>
+
+  <section id="zones" class="tab">
+    <div class="panel"><h2>地图 / 地块标记</h2><p class="tiny">显示存档 zones 数组中记录的区域状态。此处暂为只读，避免误改未验证的解锁逻辑。</p><div id="zoneList" class="empty">导入存档后显示</div></div>
+  </section>
+
+  <section id="raw" class="tab">
+    <div class="panel"><h2>解析后的 JSON</h2><p class="tiny">只读查看。完整字段会保留在导出结果中。</p><button class="secondary" id="copyJson">复制 JSON</button><pre id="jsonView">尚未载入</pre></div>
+  </section>
+  <p class="tiny" style="text-align:center;padding:10px">桥洞人生助手 V1.0 · 离线优先 · 不收集账号或存档</p>
+</main>
+<script>
+(()=> {
+"use strict";
+let save=null, originalSave=null, originalText="", sourceName="qiaodong-save";
+const $=id=>document.getElementById(id);
+const fmt=n=>Number(n).toLocaleString("zh-CN",{maximumFractionDigits:2});
+function status(msg,kind=""){ $("status").className="tiny "+(kind==="err"?"err":kind==="ok"?"notice":""); $("status").textContent=msg; }
+function bytesToB64(bytes){let bin="";const step=0x8000;for(let i=0;i<bytes.length;i+=step)bin+=String.fromCharCode(...bytes.subarray(i,i+step));return btoa(bin);}
+function b64ToBytes(b64){const bin=atob(b64.replace(/\s/g,""));const out=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);return out;}
+async function transform(bytes,mode){
+  const C=mode==="compress"?CompressionStream:DecompressionStream;
+  if(!C) throw new Error("当前浏览器不支持原生 zlib 压缩/解压接口。请升级 Chrome / Edge 或使用支持 CompressionStream 的现代浏览器。");
+  const stream=new Blob([bytes]).stream().pipeThrough(new C("deflate"));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+function parseEnvelope(txt){
+  const s=txt.trim().replace(/^\uFEFF/,"");
+  const m=s.match(/^QDRS2:(\d+):([A-Za-z0-9+/=\s]+)$/);
+  if(!m) throw new Error("存档头格式不正确：预期 QDRS2:长度:Base64数据");
+  return {declared:Number(m[1]),b64:m[2].replace(/\s/g,""),text:s};
+}
+async function decodeSave(txt){
+  const env=parseEnvelope(txt), compressed=b64ToBytes(env.b64);
+  const raw=await transform(compressed,"decompress");
+  const jsonText=new TextDecoder("utf-8",{fatal:true}).decode(raw);
+  const obj=JSON.parse(jsonText);
+  if(!obj||typeof obj!=="object"||Array.isArray(obj)) throw new Error("解压结果不是 JSON 对象");
+  if(!("money" in obj)||!("inv" in obj)) throw new Error("JSON 缺少预期的 money / inv 字段，可能不是该游戏存档");
+  return {obj,env,jsonText};
+}
+async function encodeSave(obj){
+  const json=JSON.stringify(obj);
+  const packed=await transform(new TextEncoder().encode(json),"compress");
+  const body=bytesToB64(packed);
+  // 长度字段等于整个文本字符数；用迭代处理长度位数跨界的情况
+  let total=body.length+7;
+  while(true){const next=body.length+7+String(total).length;if(next===total)break;total=next;}
+  return `QDRS2:${total}:${body}`;
+}
+function invRows(){return Array.isArray(save?.inv)?save.inv.map((x,i)=>x?{...x,slot:i}:null).filter(Boolean):[];}
+function render(){
+ if(!save)return;
+ $("version").textContent="存档 v"+(save.v??"?");
+ $("money").textContent=fmt(save.money??0);
+ $("world").textContent=(save.world?.name??"未知")+" / "+(save.world?.mode??"未知");
+ $("quest").textContent=(save.questId??"无")+" · 阶段 "+(save.questIdx??"—");
+ const items=invRows();$("itemCount").textContent=fmt(items.reduce((a,x)=>a+(Number(x.n)||0),0))+" 件";
+ const sk=save.skills||{};
+ $("skills").innerHTML=Object.keys(sk).length?Object.entries(sk).map(([k,v])=>`<div class="item"><span class="name">${esc(k)}</span><span class="tiny">Lv ${esc(v?.lv??0)} · XP ${esc(v?.xp??0)}</span></div>`).join(""):'<div class="empty">没有技能数据</div>';
+ $("inventory").innerHTML=items.length?items.map(x=>`<div class="item"><div><div class="name">${esc(x.id)}</div><div class="tiny">槽位 ${x.slot+1}</div></div><span class="pill">× ${esc(x.n??0)}</span></div>`).join(""):'<div class="empty">背包为空</div>';
+ $("equipment").innerHTML=save.equip?Object.entries(save.equip).map(([k,v])=>`<div class="item"><span class="name">${esc(k)}</span><span>${v?esc(v):'<span class="muted">空</span>'}</span></div>`).join(""):'<div class="empty">无装备字段</div>';
+ $("inventoryEdit").innerHTML=items.length?items.map(x=>`<div class="item"><div><div class="name">${esc(x.id)}</div><div class="tiny">槽位 ${x.slot+1}</div></div><input aria-label="${esc(x.id)} 数量" type="number" min="0" step="1" inputmode="numeric" data-slot="${x.slot}" value="${Number(x.n)||0}"></div>`).join(""):'<div class="empty">背包为空</div>';
+ const zones=Array.isArray(save.zones)?save.zones:[];
+ $("zoneList").innerHTML=zones.length?zones.map(z=>`<div class="item"><span class="name">${esc(z?.[0]??"?")}</span><span class="pill" style="${z?.[1]?'color:#a9f2d7;background:#174237':'color:#ffc1c8;background:#492630'}">${z?.[1]?'已标记':'未标记'}</span></div>`).join(""):'<div class="empty">没有 zones 数组</div>';
+ $("moneyEdit").value=String(save.money??0);
+ $("jsonView").textContent=JSON.stringify(save,null,2);
+}
+function esc(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+async function loadText(txt,name){
+ try{
+  status("正在解压并校验…");
+  const parsed=await decodeSave(txt);
+  save=parsed.obj;originalSave=structuredClone(save);originalText=txt.trim();sourceName=(name||"qiaodong-save").replace(/\.[^.]+$/,"");
+  render();status(`解析成功：JSON ${new TextEncoder().encode(parsed.jsonText).length.toLocaleString()} 字节；背包 ${invRows().length} 个非空槽位。`,"ok");
+ }catch(e){status("解析失败："+e.message,"err");}
+}
+$("file").addEventListener("change",async e=>{const f=e.target.files?.[0];if(!f)return;try{await loadText(await f.text(),f.name);}catch(err){status(err.message,"err");}});
+$("loadBtn").onclick=()=>loadText($("pasteArea").value||"",$("file").files?.[0]?.name);
+$("pasteBtn").onclick=async()=>{try{const t=await navigator.clipboard.readText();$("pasteArea").value=t;status("已从剪贴板读取文本，请点击“解析存档”。");}catch(e){$("pasteArea").focus();status("浏览器未授予剪贴板读取权限，请长按粘贴到文本框。");}};
+$("demoBtn").onclick=()=>{save={v:7,money:12345.6,world:{name:"世界 2",mode:"story"},questId:"liu_beg",questIdx:2,inv:[{id:"newspaper",n:4},{id:"bread",n:2},null],equip:{head:"flower_crown",body:"tang_shirt"},skills:{scavenge:{lv:0,xp:20.5},craft:{lv:0,xp:4.6}},zones:[["shack",true],["plot_n1",false]]};originalSave=structuredClone(save);originalText="";sourceName="demo-save";render();status("演示数据已载入；演示数据不能作为游戏存档导入游戏。","ok");};
+document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.id===b.dataset.tab));});
+$("setMoney").onclick=()=>{if(!save)return status("请先导入存档。","err");const n=Number($("moneyEdit").value);if(!Number.isFinite(n)||n<0)return status("现金必须是大于或等于 0 的有效数字。","err");save.money=n;render();status("现金字段已修改，尚未导出。","ok");};
+$("resetMoney").onclick=()=>{if(!save||!originalSave)return;save.money=originalSave.money;render();status("现金已恢复为导入时的数值。");};
+$("applyItems").onclick=()=>{if(!save)return status("请先导入存档。","err");for(const input of $("inventoryEdit").querySelectorAll("input[data-slot]")){const n=Number(input.value),slot=Number(input.dataset.slot);if(!Number.isInteger(n)||n<0)return status("物品数量必须是大于或等于 0 的整数。","err");if(n===0)save.inv[slot]=null;else if(save.inv[slot])save.inv[slot].n=n;}render();status("背包数量修改已应用，尚未导出。","ok");};
+$("exportBtn").onclick=async()=>{if(!save)return status("请先导入存档。","err");try{const out=await encodeSave(save);const blob=new Blob([out],{type:"text/plain;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=sourceName+"-modified.txt";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);const check=await decodeSave(out);if(JSON.stringify(check.obj)!==JSON.stringify(save))throw new Error("导出回读校验不一致");status("已生成修改版存档，并通过本地解压回读校验。请保留原档并自行在游戏内测试。","ok");}catch(e){status("导出失败："+e.message,"err");}};
+$("backupBtn").onclick=()=>{if(!originalText)return status("当前没有原始存档文本可备份。","err");const b=new Blob([originalText],{type:"text/plain;charset=utf-8"}),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=sourceName+"-original-backup.txt";a.click();URL.revokeObjectURL(u);status("已下载原始备份。","ok");};
+$("copyJson").onclick=async()=>{if(!save)return;try{await navigator.clipboard.writeText(JSON.stringify(save,null,2));status("JSON 已复制。","ok");}catch(e){status("复制失败，请长按 JSON 内容手动复制。","err");}};
+})();
+</script>
+</body>
+</html>
